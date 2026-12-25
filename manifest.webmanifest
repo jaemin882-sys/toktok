@@ -1,0 +1,11 @@
+{
+  "name": "톡톡 동물 동산",
+  "short_name": "톡톡 동산",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#5cc3f2",
+  "theme_color": "#5cc3f2",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

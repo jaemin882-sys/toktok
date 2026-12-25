@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>톡톡 동물 동산</title>
+<meta name="claude:search" content="아기가 화면을 톡톡 만지며 노는 터치 놀이 페이지. 동물을 누르면 폴짝 뛰며 소리를 내고, 빈 곳을 누르면 풍선·별·꽃이 뜨고, 해를 누르면 밤이 된다. 밝은 하늘과 초록 언덕 그림. 한 번 열면 인터넷 없이도 동작한다. baby touch toy, sensory game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="톡톡 동산">
+<meta name="theme-color" content="#5cc3f2">
+<style>
+:root{color-scheme:light;--u:130px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#5cc3f2;overscroll-behavior:none}
+body{position:fixed;top:0;left:0;right:0;bottom:0;color:#17324a;font:17px/1.5 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid #17324a;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage,#stage .full{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
+#stage{touch-action:none}
+.day{background:linear-gradient(#5cc3f2,#c9efff 60%)}
+.night{background:linear-gradient(#1c2466,#5a57a8 60%);opacity:0;transition:opacity 1.5s}
+.dark .night{opacity:1}
+.night i{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff3b8}
+#sun{position:absolute;right:7%;top:5%;width:calc(var(--u)*.8);height:calc(var(--u)*.8);border-radius:50%;background:#ffd12e;box-shadow:0 0 0 14px rgba(255,232,130,.55);transition:background 1.5s,box-shadow 1.5s}
+.dark #sun{background:#fff6d2;box-shadow:0 0 0 14px rgba(255,246,210,.18)}
+#sun svg{width:100%;height:100%;display:block}
+.cloud{position:absolute;overflow:visible;fill:#fff;transition:opacity 1.5s}
+.dark .cloud{opacity:.25}
+.hill{position:absolute;left:0;width:100%;bottom:0;pointer-events:none;display:block}
+.shade{position:absolute;top:0;left:0;right:0;bottom:0;background:#141a55;opacity:0;transition:opacity 1.5s;pointer-events:none}
+.dark .shade{opacity:.38}
+.pet{position:absolute;width:var(--u);height:calc(var(--u)*1.15);margin-left:calc(var(--u)*-.5);margin-top:calc(var(--u)*-.86);transition:transform 1.2s}
+.pet svg{width:100%;height:100%;display:block;overflow:visible}
+.pet .shut{display:none}
+.hop .open,.rest .open{display:none}
+.hop .shut,.rest .shut{display:block}
+.hop svg{animation:hop .75s ease-out}
+.rest .pet{transform:translateY(16%)}
+@keyframes hop{0%{transform:scale(1.12,.86)}35%{transform:translateY(-34%) scale(.94,1.08)}70%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+#fx{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#bye{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:#fff;font-size:15px;padding:0 24px;pointer-events:none}
+#hold{position:absolute;left:18px;top:18px;width:150px;height:34px;line-height:34px;border-radius:17px;overflow:hidden;background:rgba(255,255,255,.75);font-size:14px;text-align:center;pointer-events:none}
+#hold b{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd12e;transform-origin:left;animation:fill 2.4s linear}
+#hold span{position:relative}
+@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
+</style>
+<div id="stage" aria-label="동물 터치 놀이판">
+  <div class="full day"></div>
+  <div class="full night" id="stars"></div>
+  <svg class="cloud" style="left:6%;top:9%;width:30%" viewBox="0 0 200 90"><path d="M35 85a30 30 0 0 1 3-60 45 45 0 0 1 83-6 36 36 0 0 1 48 22 23 23 0 0 1-2 44z"/></svg>
+  <svg class="cloud" style="left:38%;top:24%;width:20%" viewBox="0 0 200 90"><path d="M35 85a30 30 0 0 1 3-60 45 45 0 0 1 83-6 36 36 0 0 1 48 22 23 23 0 0 1-2 44z"/></svg>
+  <div id="sun"><svg viewBox="0 0 100 100"><g fill="none" stroke="#7a4a00" stroke-width="5" stroke-linecap="round"><path d="M27 45q6-8 12 0M61 45q6-8 12 0M36 61q14 14 28 0"/></g><circle cx="22" cy="58" r="7" fill="#ff9a5c" opacity=".7"/><circle cx="78" cy="58" r="7" fill="#ff9a5c" opacity=".7"/></svg></div>
+  <div id="land"></div>
+  <div class="shade"></div>
+  <canvas id="fx"></canvas>
+  <div id="bye" hidden>오늘 놀이 끝! 모두 잠들었어요.<br>왼쪽 위를 3초 누르면 메뉴가 열려요.</div>
+  <div id="hold" hidden><b></b><span>계속 누르기</span></div>
+</div>
+
+<style>
+#menu{position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;background:rgba(18,72,110,.35)}
+#menu section{margin:auto;width:calc(100% - 32px);max-width:400px;background:#fff;border-radius:28px;padding:24px 22px}
+#menu h1{font-size:34px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+#menu p{margin:0;font-size:16px}
+#menu h2{font-size:16px;margin:18px 0 8px}
+.pick{display:flex;background:#e2f4fd;border-radius:16px;padding:4px}
+.pick button{flex:1;min-height:46px;padding:0 2px;border-radius:13px;background:none;font-size:16px}
+.pick button[aria-pressed=true]{background:#17324a;color:#fff;font-weight:700}
+#go{width:100%;min-height:60px;margin:22px 0 14px;border-radius:20px;background:#ffd12e;font-size:22px;font-weight:800}
+#menu .tip{font-size:14px;color:#41596c}
+</style>
+<div id="menu"><section>
+  <h1>톡톡 동물 동산</h1>
+  <p id="ready">불러오는 중이에요.</p>
+  <h2>소리</h2>
+  <div class="pick" id="vol"><button data-v="0">끔</button><button data-v="0.22">작게</button><button data-v="0.5">보통</button></div>
+  <p class="tip" style="margin-top:8px">작게나 보통을 누르면 고양이 소리가 나요. 안 들리면 폰 옆면 버튼으로 음량을 올려 주세요.</p>
+  <h2>놀이 시간</h2>
+  <div class="pick" id="min"><button data-v="5">5분</button><button data-v="10">10분</button><button data-v="20">20분</button><button data-v="0">계속</button></div>
+  <button id="go">놀이 시작</button>
+  <p class="tip">놀이 중 화면 왼쪽 위를 3초 누르면 이 메뉴로 돌아와요.</p>
+</section></div>
+
+<script>
+{
+const $=function(i){return document.getElementById(i)};
+const stage=$('stage'),menu=$('menu'),cv=$('fx'),c=cv.getContext('2d');
+
+/* ---------- 설정 (이 폰에만 저장) ---------- */
+const set={vol:'0.22',min:'10'};
+try{Object.assign(set,JSON.parse(localStorage.getItem('toktok')||'{}'))}catch(e){}
+function paint(){['vol','min'].forEach(function(k){[].forEach.call($(k).children,function(b){b.setAttribute('aria-pressed',b.dataset.v===set[k])})})}
+['vol','min'].forEach(function(k){$(k).onclick=function(e){if(!e.target.dataset.v)return;set[k]=e.target.dataset.v;paint();try{localStorage.setItem('toktok',JSON.stringify(set))}catch(x){}if(k==='vol')wake(function(){voice.cat()})}});
+paint();
+
+/* ---------- 동물 그림 ---------- */
+const eyes=function(y,d){return '<g class="open" fill="#2b2030"><circle cx="'+(100-d)+'" cy="'+y+'" r="11"/><circle cx="'+(100+d)+'" cy="'+y+'" r="11"/><g fill="#fff"><circle cx="'+(96-d)+'" cy="'+(y-4)+'" r="4"/><circle cx="'+(96+d)+'" cy="'+(y-4)+'" r="4"/></g></g><g class="shut" fill="none" stroke="#2b2030" stroke-width="6" stroke-linecap="round"><path d="M'+(88-d)+' '+(y+3)+'q12-14 24 0M'+(88+d)+' '+(y+3)+'q12-14 24 0"/></g>'};
+const cheeks=function(y,d,f){return '<g fill="'+f+'"><circle cx="'+(100-d)+'" cy="'+y+'" r="12"/><circle cx="'+(100+d)+'" cy="'+y+'" r="12"/></g>'};
+const mouth=function(y){return '<path d="M86 '+y+'q7 10 14 0q7 10 14 0" fill="none" stroke="#2b2030" stroke-width="5" stroke-linecap="round"/>'};
+const base=function(id,f,s,back){return back+'<clipPath id="k'+id+'"><path d="M30 460V175Q30 145 45 135Q22 118 22 92Q22 40 100 40T178 92Q178 118 155 135Q170 145 170 175V460z"/></clipPath><g clip-path="url(#k'+id+')"><path fill="'+f+'" d="M0 0h200v460H0z"/><path fill="'+s+'" d="M160 30q14 90-40 118q20 40 6 90v230h80V30z"/></g>'};
+const art={
+bunny:base(1,'#fff','#ffe3e6','<g fill="#fff"><ellipse cx="66" cy="22" rx="20" ry="52" transform="rotate(-8 66 22)"/><ellipse cx="134" cy="22" rx="20" ry="52" transform="rotate(8 134 22)"/></g><g fill="#ff9fb5"><ellipse cx="66" cy="22" rx="9" ry="36" transform="rotate(-8 66 22)"/><ellipse cx="134" cy="22" rx="9" ry="36" transform="rotate(8 134 22)"/></g>')+eyes(88,32)+cheeks(112,54,'#ffb3c2')+'<ellipse cx="100" cy="104" rx="9" ry="7" fill="#ff7f9c"/>'+mouth(114),
+bear:base(2,'#b06b35','#965523','<g fill="#b06b35"><circle cx="46" cy="50" r="27"/><circle cx="154" cy="50" r="27"/></g><g fill="#f0b77d"><circle cx="46" cy="50" r="13"/><circle cx="154" cy="50" r="13"/></g>')+'<ellipse cx="100" cy="112" rx="36" ry="26" fill="#f6d3a4"/>'+eyes(82,34)+'<ellipse cx="100" cy="100" rx="13" ry="9" fill="#2b2030"/>'+mouth(114),
+cat:base(3,'#ff9a35','#ee7d14','<path d="M28 90L34 14L88 48z" fill="#ff9a35"/><path d="M172 90L166 14L112 48z" fill="#ff9a35"/><path d="M42 58L45 32L68 48zM158 58L155 32L132 48z" fill="#ffd3c0"/>')+'<path d="M100 42v22M80 45v15M120 45v15" stroke="#c95c00" stroke-width="8" stroke-linecap="round"/>'+eyes(90,34)+'<path d="M90 103h20l-10 10z" fill="#e2456b"/>'+mouth(116)+'<path d="M52 108L18 102M52 118L20 124M148 108L182 102M148 118L180 124" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+pig:base(4,'#ff9fb6','#f7829e','<path d="M32 78L26 26L80 46z" fill="#f7829e"/><path d="M168 78L174 26L120 46z" fill="#f7829e"/>')+eyes(82,38)+cheeks(108,60,'#ff6f90')+'<ellipse cx="100" cy="106" rx="30" ry="21" fill="#ffc9d6"/><g fill="#c23b60"><ellipse cx="90" cy="106" rx="5" ry="8"/><ellipse cx="110" cy="106" rx="5" ry="8"/></g>',
+chick:base(5,'#ffd92e','#f9bf0c','<path d="M100 46Q80 20 92 8Q100 20 100 30Q106 10 122 14Q122 32 100 46" fill="#f9bf0c"/>')+eyes(84,36)+cheeks(108,58,'#ff9f45')+'<path d="M78 102Q100 86 122 102Q100 126 78 102z" fill="#ff7a1a"/><path d="M80 102h40" stroke="#b84a00" stroke-width="4"/>',
+frog:base(6,'#55bd48','#3b9f35','<g fill="#55bd48"><circle cx="58" cy="46" r="30"/><circle cx="142" cy="46" r="30"/></g><g fill="#fff"><circle cx="58" cy="46" r="20"/><circle cx="142" cy="46" r="20"/></g>')+eyes(47,42)+cheeks(100,58,'#ff9f8a')+'<path d="M62 98q38 34 76 0" fill="none" stroke="#1d5a1b" stroke-width="7" stroke-linecap="round"/>'
+};
+const rows=[['bunny',24,'bear',70,44,'#a5dc58','M0 14Q45-8 100 4T200 6V100H0z'],['cat',32,'pig',78,64,'#79c843','M0 14Q60 34 100 14T200 24V100H0z'],['chick',22,'frog',67,84,'#4fae38','M0 26Q50-4 110 20T200 10V100H0z']];
+$('land').innerHTML=rows.map(function(r){
+  const p=function(n,x){return '<div class="pet" data-p="'+n+'" style="left:'+x+'%;top:'+r[4]+'%"><svg viewBox="0 0 200 230">'+art[n]+'</svg></div>'};
+  return p(r[0],r[1])+p(r[2],r[3])+'<svg class="hill" style="top:'+(r[4]-1)+'%;height:'+(101-r[4])+'%" viewBox="0 0 200 100" preserveAspectRatio="none"><path fill="'+r[5]+'" d="'+r[6]+'"/></svg>'}).join('');
+let st='';for(let i=0;i<26;i++)st+='<i style="left:'+(i*37%97)+'%;top:'+(i*23%44)+'%;opacity:'+(.5+i%3*.25)+'"></i>';
+$('stars').innerHTML=st;
+
+/* ---------- 소리 (파일 없이 폰이 직접 만듦) ---------- */
+let ac,out,quiet;
+const loud={'0':0,'0.22':.8,'0.5':2};
+/* 아이폰은 무음 모드에서 효과음을 막으므로, 아무 소리 없는 음악을 틀어 '음악 재생'으로 인식시킨다 */
+function silence(){
+  const n=8000,h=[82,73,70,70,0,0,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,64,31,0,0,64,31,0,0,1,0,8,0,100,97,116,97,0,0,0,0];
+  const le=function(at,v){for(let i=0;i<4;i++)h[at+i]=v>>(8*i)&255};
+  le(4,36+n);le(40,n);
+  let t=String.fromCharCode.apply(null,h);for(let i=0;i<n;i++)t+='\x80';
+  const a=document.createElement('audio');a.src='data:audio/wav;base64,'+btoa(t);a.loop=true;a.setAttribute('playsinline','');return a;
+}
+function wake(then){
+  try{
+    if(navigator.audioSession)navigator.audioSession.type='playback';
+    if(+set.vol){if(!quiet)quiet=silence();if(quiet.paused){const q=quiet.play();if(q&&q.catch)q.catch(function(){})}}
+    else if(quiet)quiet.pause();
+    if(!ac||ac.state==='closed'){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();const k=ac.createDynamicsCompressor();out.connect(k);k.connect(ac.destination)}
+    out.gain.value=loud[set.vol]===undefined?.8:loud[set.vol];
+    if(ac.state==='running'){if(then)then()}
+    else{const r=ac.resume();if(r&&r.then)r.then(function(){if(then)then()},function(){})}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&quiet)quiet.pause()});
+/* 음높이 목록 pts 를 dur 초 동안 미끄러지듯 연주 */
+function sing(type,pts,dur,v,at,cut){
+  if(!ac||ac.state!=='running'||!+set.vol)return;
+  const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+  o.type=type;f.type='lowpass';f.frequency.value=cut||3000;
+  o.frequency.setValueAtTime(pts[0],t);
+  for(let i=1;i<pts.length;i++)o.frequency.linearRampToValueAtTime(pts[i],t+dur*i/(pts.length-1));
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+.025);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+  o.connect(f);f.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.03);
+}
+const voice={
+bunny:function(){sing('sine',[330,760],.2,.6);sing('sine',[440,980],.22,.5,.2)},
+bear:function(){sing('sawtooth',[200,260,170],.6,.7,0,1100)},
+cat:function(){sing('sawtooth',[480,790,720,430],.65,.4,0,1500)},
+pig:function(){sing('sawtooth',[190,300,170],.18,.6,0,1500);sing('sawtooth',[210,330,160],.22,.6,.24,1500)},
+chick:function(){for(let i=0;i<3;i++)sing('sine',[1500,2100,1700],.11,.35,i*.17)},
+frog:function(){for(let i=0;i<7;i++)sing('square',[150+i*14,120+i*14],.06,.5,i*.055+(i>2?.08:0),1600)}
+};
+const scale=[262,294,330,392,440,523,587,659];
+function note(x,v){const n=scale[Math.min(7,Math.max(0,Math.floor(x/innerWidth*8)))];sing('triangle',[n,n],.7,v||.5);sing('sine',[n*2,n*2],.4,(v||.5)*.25)}
+
+/* ---------- 풍선·별·꽃·하트·물방울 ---------- */
+const cols=['#ff4d5e','#ffcf1f','#2f8cff','#ff8a1f','#a355e8','#ff6fae'];
+let bits=[],kind=0,raf=0,last=0,U=130;
+function fit(){
+  const w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio||1);
+  cv.width=w*r;cv.height=h*r;c.setTransform(r,0,0,r,0,0);
+  U=Math.round(Math.min(w*.36,h*.235));document.documentElement.style.setProperty('--u',U+'px');
+}
+addEventListener('resize',fit);fit();
+function add(x,y,s,k,life){
+  bits.push({x:x,y:y,s:s,k:k,c:cols[kind%cols.length],t:0,l:life,w:Math.random()*6});
+  if(bits.length>50)bits.shift();
+  if(!raf){last=performance.now();raf=requestAnimationFrame(draw)}
+}
+function shape(b,s){
+  c.fillStyle=b.c;c.beginPath();
+  if(b.k===0){c.strokeStyle='#fff';c.lineWidth=3;c.moveTo(0,s);c.quadraticCurveTo(s*.3,s*1.4,0,s*1.9);c.stroke();c.beginPath();c.moveTo(0,s*1.05);c.bezierCurveTo(-s*1.2,s*.3,-s,-s,0,-s);c.bezierCurveTo(s,-s,s*1.2,s*.3,0,s*1.05)}
+  else if(b.k===1){for(let i=0;i<10;i++){const r=i%2?s*.52:s*1.1,a=i*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.lineJoin='round';c.strokeStyle=b.c;c.lineWidth=s*.2;c.stroke()}
+  else if(b.k===2){for(let i=0;i<6;i++){const a=i*Math.PI/3;c.moveTo(Math.cos(a)*s*.62+s*.42,Math.sin(a)*s*.62);c.arc(Math.cos(a)*s*.62,Math.sin(a)*s*.62,s*.42,0,7)}c.fill();c.fillStyle='#fff';c.beginPath();c.arc(0,0,s*.36,0,7)}
+  else if(b.k===3){c.moveTo(0,s);c.bezierCurveTo(-s*1.8,-s*.2,-s*.8,-s*1.4,0,-s*.5);c.bezierCurveTo(s*.8,-s*1.4,s*1.8,-s*.2,0,s)}
+  else c.arc(0,0,s,0,7);
+  c.fill();
+  if(b.k!==2){c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(-s*.38,-s*.4,s*.2,s*.13,-.7,0,7);c.fill()}
+}
+function draw(now){
+  const d=Math.min(.05,(now-last)/1000);last=now;
+  c.clearRect(0,0,innerWidth,innerHeight);
+  bits=bits.filter(function(b){return (b.t+=d)<b.l});
+  bits.forEach(function(b){
+    const p=b.t/b.l,g=Math.min(1,b.t/.22),pop=g<1?g*(2.1-1.1*g):1;
+    if(b.l>1)b.y-=d*70;
+    c.save();c.globalAlpha=p>.7?(1-p)/.3:1;
+    c.translate(b.x+(b.l>1?Math.sin(b.t*2.5+b.w)*10:0),b.y);c.rotate(Math.sin(b.t*2+b.w)*.15);
+    shape(b,b.s*pop);c.restore();
+  });
+  raf=bits.length?requestAnimationFrame(draw):0;
+  if(!raf)c.clearRect(0,0,innerWidth,innerHeight);
+}
+
+/* ---------- 만지기 ---------- */
+let playing=false,resting=false,endAt=0,holdT=0,holdId=null,sunT=0;
+const touches={};
+function hop(p){
+  if(p.dataset.busy)return;p.dataset.busy=1;p.classList.add('hop');voice[p.dataset.p]();
+  setTimeout(function(){p.classList.remove('hop');delete p.dataset.busy},780);
+}
+function near(el,s){while(el&&el!==stage){if(el.matches&&el.matches(s))return el;el=el.parentNode}return null}
+function down(id,x,y,el){
+  if(!playing)return;
+  touches[id]={x:x,y:y,p:null};
+  if(x<90&&y<90&&holdId===null){holdId=id;$('hold').hidden=true;
+    holdT=setTimeout(function(){$('hold').hidden=false;holdT=setTimeout(openMenu,2400)},600)}
+  check();if(resting)return;
+  const p=near(el,'.pet');
+  if(p){touches[id].p=p;hop(p);return}
+  if(near(el,'#sun')){
+    if(Date.now()-sunT<1600)return;sunT=Date.now();
+    const n=stage.classList.toggle('dark'),m=n?[659,523,392,262]:[262,392,523,659];
+    m.forEach(function(f,i){sing('triangle',[f,f],.6,.4,i*.16)});return}
+  kind++;add(x,y,U*.32,kind%5,2.2);note(x);
+}
+function move(id,x,y){
+  const t=touches[id];if(!t||!playing)return;
+  if(id===holdId&&(x>110||y>110))unhold();
+  if(resting)return;
+  const dx=x-t.x,dy=y-t.y;if(dx*dx+dy*dy<2000)return;
+  t.x=x;t.y=y;
+  const p=near(document.elementFromPoint(x,y),'.pet');
+  if(p){if(p!==t.p)hop(p);t.p=p;return}
+  t.p=null;kind++;add(x,y,U*.13,4,.95);note(x,.22);
+}
+function unhold(){clearTimeout(holdT);holdId=null;$('hold').hidden=true}
+function up(id){delete touches[id];if(id===holdId)unhold()}
+const each=function(e,f){for(let i=0;i<e.changedTouches.length;i++)f(e.changedTouches[i])};
+const O={passive:false};
+stage.addEventListener('touchstart',function(e){e.preventDefault();each(e,function(t){down(t.identifier,t.clientX,t.clientY,t.target)})},O);
+stage.addEventListener('touchmove',function(e){e.preventDefault();each(e,function(t){move(t.identifier,t.clientX,t.clientY)})},O);
+['touchend','touchcancel'].forEach(function(n){stage.addEventListener(n,function(e){e.preventDefault();wake();each(e,function(t){up(t.identifier)})},O)});
+stage.addEventListener('mousedown',function(e){wake();down('m',e.clientX,e.clientY,e.target)});
+addEventListener('mousemove',function(e){move('m',e.clientX,e.clientY)});
+addEventListener('mouseup',function(){up('m')});
+['gesturestart','contextmenu','dblclick','selectstart'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},O)});
+
+/* ---------- 시작 / 끝 ---------- */
+function check(){
+  if(!playing||resting||!endAt||Date.now()<endAt)return;
+  resting=true;stage.classList.add('dark','rest');$('bye').hidden=false;
+  [523,440,392,330,262].forEach(function(f,i){sing('sine',[f,f],1.1,.35,i*.45)});
+}
+setInterval(check,3000);
+function openMenu(){unhold();playing=false;menu.hidden=false}
+$('go').onclick=function(){
+  wake(function(){[262,330,392,523].forEach(function(f,i){sing('triangle',[f,f],.5,.5,i*.13)})});playing=true;resting=false;sunT=0;endAt=+set.min?Date.now()+set.min*60000:0;
+  stage.classList.remove('dark','rest');$('bye').hidden=true;menu.hidden=true;
+};
+/* ---------- 인터넷 없이 열리게 폰에 저장 ---------- */
+const app=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const say=function(t){$('ready').textContent=t};
+if('serviceWorker' in navigator){
+  say('폰에 저장하는 중이에요. 잠시만 기다려 주세요.');
+  navigator.serviceWorker.register('sw.js').catch(function(){say('저장하지 못했어요. 인터넷을 확인하고 다시 열어 주세요.')});
+  navigator.serviceWorker.ready.then(function(){say(app?'저장 완료! 이제 인터넷 없이도 언제든 열려요.':'저장 완료! 공유 버튼에서 홈 화면에 추가한 뒤, 그 아이콘으로 한 번 열어 주세요.')});
+}else say('이 브라우저는 저장을 지원하지 않아요. Safari로 열어 주세요.');
+}
+</script>
+</body>
+</html>
